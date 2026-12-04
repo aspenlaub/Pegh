@@ -1,4 +1,6 @@
-﻿using Aspenlaub.Net.GitHub.CSharp.Pegh.Entities;
+﻿using System;
+using System.IO;
+using Aspenlaub.Net.GitHub.CSharp.Pegh.Entities;
 using Aspenlaub.Net.GitHub.CSharp.Pegh.Interfaces;
 using Autofac;
 using Microsoft.Extensions.DependencyInjection;
@@ -49,6 +51,8 @@ public static class PeghContainerBuilder {
         builder.RegisterInstance(_simpleLogger);
         builder.RegisterInstance<ILogger>(_simpleLogger);
 
+        CheckExecutable();
+
         return builder;
     }
 
@@ -86,6 +90,17 @@ public static class PeghContainerBuilder {
         _simpleLogger ??= new SimpleLogger(_logConfiguration, new SimpleLogFlusher(exceptionFolderProvider), new MethodNamesFromStackFramesExtractor(), exceptionFolderProvider);
         services.AddSingleton(_simpleLogger);
 
+        CheckExecutable();
+
         return services;
+    }
+
+    private static void CheckExecutable() {
+        string exePath = Environment.ProcessPath;
+        string exeName = Path.GetFileName(exePath);
+
+        if (exeName?.StartsWith("~") ?? false) {
+            throw new Exception($"Invalid executable {exeName}");
+        }
     }
 }
